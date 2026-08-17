@@ -1,0 +1,26 @@
+name: Serge Code Review
+
+on:
+  issue_comment:
+    types: [created]
+
+jobs:
+  review:
+    # Runs when someone comments "@askserge please review" on a Pull Request
+    if: github.event.issue.pull_request && contains(github.event.comment.body, '@askserge')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Run Serge Action
+        uses: huggingface/serge-action@v1
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: "https://router.huggingface.co/v1"
+          LLM_MODEL: "meta-llama/Llama-3.1-70B-Instruct"
